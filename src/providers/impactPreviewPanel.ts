@@ -132,14 +132,13 @@ export class ImpactPreviewPanel implements vscode.WebviewViewProvider {
       : '';
 
     const moreItem = impact.impactedFiles.length > 8 ? `<li class="more">+ ${impact.impactedFiles.length - 8} more…</li>` : ''; // nosemgrep: html-in-template-string
-    // nosemgrep: html-in-template-string
-    const filesBlock = impact.impactedFiles.length > 0 // nosemgrep: html-in-template-string
-      ? `<div class="files-header">${impact.impactedFiles.length} file${impact.impactedFiles.length !== 1 ? 's' : ''} reference this symbol:</div>
-         <ul class="file-list">
-           ${impact.impactedFiles.slice(0, 8).map(f => this.renderFileItem(f)).join('')}
-           ${moreItem}
-         </ul>`
-      : '<div class="no-files">No direct callers found in workspace.</div>';
+    let filesBlock = '<div class="no-files">No direct callers found in workspace.</div>';
+    if (impact.impactedFiles.length > 0) {
+      const fileCount = impact.impactedFiles.length;
+      const plural = fileCount !== 1 ? 's' : '';
+      const fileItems = impact.impactedFiles.slice(0, 8).map(f => this.renderFileItem(f)).join('');
+      filesBlock = `<div class="files-header">${fileCount} file${plural} reference this symbol:</div><ul class="file-list">${fileItems}${moreItem}</ul>`; // nosemgrep: html-in-template-string
+    }
 
     const suggestion = impact.suggestion
       ? `<div class="suggestion"><span class="suggestion-label">Suggestion:</span> ${this.esc(impact.suggestion).replace(/\n/g, '<br>')}</div>` // nosemgrep: html-in-template-string
