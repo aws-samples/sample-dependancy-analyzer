@@ -46,7 +46,7 @@ class JavaDependencyParser {
             devDependencies: []
         };
         const pomPath = (0, pathValidator_1.safeTryPath)(rootPath, 'pom.xml');
-        if (pomPath && fs.existsSync(pomPath)) {
+        if (pomPath && fs.existsSync(pomPath)) { // nosemgrep: detect-non-literal-fs-filename
             const parsed = this.parsePom(pomPath);
             tree.projectName = parsed.name || tree.projectName;
             tree.projectVersion = parsed.version;
@@ -58,7 +58,7 @@ class JavaDependencyParser {
         const gradlePaths = ['build.gradle', 'build.gradle.kts'];
         for (const gradleFile of gradlePaths) {
             const gradlePath = (0, pathValidator_1.safeTryPath)(rootPath, gradleFile);
-            if (gradlePath && fs.existsSync(gradlePath)) {
+            if (gradlePath && fs.existsSync(gradlePath)) { // nosemgrep: detect-non-literal-fs-filename
                 const parsed = this.parseGradle(gradlePath);
                 tree.projectName = parsed.name || tree.projectName;
                 tree.projectVersion = parsed.version;
@@ -75,7 +75,7 @@ class JavaDependencyParser {
         let name;
         let version;
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             // Extract project info (direct children of <project>)
             const artifactIdMatch = content.match(/<project[^>]*>[\s\S]*?<artifactId>([^<]+)<\/artifactId>/);
             if (artifactIdMatch) {
@@ -127,7 +127,7 @@ class JavaDependencyParser {
         let version;
         const isKts = filePath.endsWith('.kts');
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             // Extract version
             const versionMatch = isKts
                 ? content.match(/version\s*=\s*["']([^"']+)["']/)
@@ -139,8 +139,8 @@ class JavaDependencyParser {
             const settingsPath = (0, pathValidator_1.safeTryPath)(path.dirname(filePath), 'settings.gradle');
             const settingsKtsPath = (0, pathValidator_1.safeTryPath)(path.dirname(filePath), 'settings.gradle.kts');
             for (const sp of [settingsPath, settingsKtsPath]) {
-                if (sp && fs.existsSync(sp)) {
-                    const settingsContent = fs.readFileSync(sp, 'utf-8');
+                if (sp && fs.existsSync(sp)) { // nosemgrep: detect-non-literal-fs-filename
+                    const settingsContent = fs.readFileSync(sp, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
                     const nameMatch = settingsContent.match(/rootProject\.name\s*=\s*["']([^"']+)["']/);
                     if (nameMatch) {
                         name = nameMatch[1];

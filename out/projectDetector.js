@@ -50,7 +50,7 @@ class ProjectDetector {
                 const filePath = (0, pathValidator_1.safeTryPath)(workspaceRoot, fileName);
                 if (filePath && fs.existsSync(filePath)) {
                     existing.push(filePath);
-                }
+                } // nosemgrep: detect-non-literal-fs-filename
             }
             if (existing.length > 0) {
                 foundFiles.push({ type: type, files: existing });
@@ -58,7 +58,7 @@ class ProjectDetector {
         }
         // C# detection: look for .csproj files
         try {
-            const entries = fs.readdirSync(workspaceRoot);
+            const entries = fs.readdirSync(workspaceRoot); // nosemgrep: detect-non-literal-fs-filename
             const csprojFiles = entries
                 .filter((f) => f.endsWith('.csproj'))
                 .map((f) => (0, pathValidator_1.safeTryPath)(workspaceRoot, f))

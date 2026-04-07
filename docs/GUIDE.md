@@ -481,7 +481,7 @@ This walks you through:
 **Method 3 — JSON settings:**
 ```json
 "dependencyImpact.bedrockRegion": "us-east-1",
-"dependencyImpact.bedrockAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+"dependencyImpact.bedrockAccessKeyId": "<YOUR_ACCESS_KEY_ID>",
 "dependencyImpact.bedrockModelId": "anthropic.claude-3-5-sonnet-20241022-v2:0"
 ```
 Then run the wizard to store the Secret Access Key securely.

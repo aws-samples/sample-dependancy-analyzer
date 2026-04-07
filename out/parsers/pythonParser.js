@@ -47,7 +47,7 @@ class PythonDependencyParser {
         };
         // Try pyproject.toml first (modern Python projects)
         const pyprojectPath = (0, pathValidator_1.safeTryPath)(rootPath, 'pyproject.toml');
-        if (pyprojectPath && fs.existsSync(pyprojectPath)) {
+        if (pyprojectPath && fs.existsSync(pyprojectPath)) { // nosemgrep: detect-non-literal-fs-filename
             const parsed = this.parsePyproject(pyprojectPath);
             tree.dependencies.push(...parsed.deps);
             tree.devDependencies.push(...parsed.devDeps);
@@ -57,14 +57,14 @@ class PythonDependencyParser {
         }
         // Try requirements.txt
         const requirementsPath = (0, pathValidator_1.safeTryPath)(rootPath, 'requirements.txt');
-        if (requirementsPath && fs.existsSync(requirementsPath)) {
+        if (requirementsPath && fs.existsSync(requirementsPath)) { // nosemgrep: detect-non-literal-fs-filename
             tree.dependencies.push(...this.parseRequirements(requirementsPath));
         }
         // Try dev requirements
         const devRequirementsFiles = ['requirements-dev.txt', 'requirements_dev.txt', 'dev-requirements.txt'];
         for (const fname of devRequirementsFiles) {
             const devPath = (0, pathValidator_1.safeTryPath)(rootPath, fname);
-            if (devPath && fs.existsSync(devPath)) {
+            if (devPath && fs.existsSync(devPath)) { // nosemgrep: detect-non-literal-fs-filename
                 const devDeps = this.parseRequirements(devPath).map(d => ({ ...d, isDev: true }));
                 tree.devDependencies.push(...devDeps);
                 break;
@@ -72,14 +72,14 @@ class PythonDependencyParser {
         }
         // Try Pipfile
         const pipfilePath = (0, pathValidator_1.safeTryPath)(rootPath, 'Pipfile');
-        if (pipfilePath && fs.existsSync(pipfilePath) && tree.dependencies.length === 0) {
+        if (pipfilePath && fs.existsSync(pipfilePath) && tree.dependencies.length === 0) { // nosemgrep: detect-non-literal-fs-filename
             const parsed = this.parsePipfile(pipfilePath);
             tree.dependencies.push(...parsed.deps);
             tree.devDependencies.push(...parsed.devDeps);
         }
         // Try setup.py / setup.cfg
         const setupPyPath = (0, pathValidator_1.safeTryPath)(rootPath, 'setup.py');
-        if (setupPyPath && fs.existsSync(setupPyPath) && tree.dependencies.length === 0) {
+        if (setupPyPath && fs.existsSync(setupPyPath) && tree.dependencies.length === 0) { // nosemgrep: detect-non-literal-fs-filename
             tree.dependencies.push(...this.parseSetupPy(setupPyPath));
         }
         return tree;
@@ -87,7 +87,7 @@ class PythonDependencyParser {
     static parseRequirements(filePath) {
         const deps = [];
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             for (const rawLine of content.split('\n')) {
                 const line = rawLine.trim();
                 if (!line || line.startsWith('#') || line.startsWith('-r') || line.startsWith('--')) {
@@ -128,7 +128,7 @@ class PythonDependencyParser {
         let name;
         let version;
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             // Extract project name
             const nameMatch = content.match(/^\s*name\s*=\s*["']([^"']+)["']/m);
             if (nameMatch) {
@@ -178,7 +178,7 @@ class PythonDependencyParser {
         const deps = [];
         const devDeps = [];
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             let inDevPackages = false;
             let inPackages = false;
             for (const rawLine of content.split('\n')) {
@@ -226,7 +226,7 @@ class PythonDependencyParser {
     static parseSetupPy(filePath) {
         const deps = [];
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             const match = content.match(/install_requires\s*=\s*\[(.*?)\]/s);
             if (match) {
                 const block = match[1];

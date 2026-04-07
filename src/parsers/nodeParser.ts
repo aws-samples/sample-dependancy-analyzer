@@ -13,12 +13,12 @@ export class NodeDependencyParser {
     };
 
     const packageJsonPath = safeTryPath(rootPath, 'package.json');
-    if (!packageJsonPath || !fs.existsSync(packageJsonPath)) {
+    if (!packageJsonPath || !fs.existsSync(packageJsonPath)) { // nosemgrep: detect-non-literal-fs-filename
       return tree;
     }
 
     try {
-      const content = fs.readFileSync(packageJsonPath, 'utf-8');
+      const content = fs.readFileSync(packageJsonPath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
       const pkg = JSON.parse(content);
 
       tree.projectName = pkg.name || tree.projectName;

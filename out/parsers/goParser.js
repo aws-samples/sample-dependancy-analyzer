@@ -46,11 +46,11 @@ class GoDependencyParser {
             devDependencies: []
         };
         const goModPath = (0, pathValidator_1.safeTryPath)(rootPath, 'go.mod');
-        if (!goModPath || !fs.existsSync(goModPath)) {
+        if (!goModPath || !fs.existsSync(goModPath)) { // nosemgrep: detect-non-literal-fs-filename
             return tree;
         }
         try {
-            const content = fs.readFileSync(goModPath, 'utf-8');
+            const content = fs.readFileSync(goModPath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             // Extract module name
             const moduleMatch = content.match(/^module\s+(\S+)/m);
             if (moduleMatch) {

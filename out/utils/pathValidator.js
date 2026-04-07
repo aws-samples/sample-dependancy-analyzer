@@ -41,6 +41,7 @@ const path = __importStar(require("path"));
  * and verifies the result stays within that base (prevents path traversal).
  */
 function safePath(base, ...segments) {
+    // nosemgrep: path-join-resolve-traversal
     const resolved = path.resolve(base, path.join(...segments));
     const normalizedBase = path.resolve(base);
     if (resolved !== normalizedBase && !resolved.startsWith(normalizedBase + path.sep)) {

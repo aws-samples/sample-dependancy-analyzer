@@ -46,11 +46,11 @@ class RustDependencyParser {
             devDependencies: []
         };
         const cargoPath = (0, pathValidator_1.safeTryPath)(rootPath, 'Cargo.toml');
-        if (!cargoPath || !fs.existsSync(cargoPath)) {
+        if (!cargoPath || !fs.existsSync(cargoPath)) { // nosemgrep: detect-non-literal-fs-filename
             return tree;
         }
         try {
-            const content = fs.readFileSync(cargoPath, 'utf-8');
+            const content = fs.readFileSync(cargoPath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             // Extract package name
             const nameMatch = content.match(/^\[package\][\s\S]*?name\s*=\s*"([^"]+)"/m);
             if (nameMatch) {

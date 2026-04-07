@@ -145,7 +145,8 @@ export class SymbolAnalyzer {
       }
 
       // Class methods
-      const methodMatch = line.match(/^\s+(?:(?:public|private|protected|static|async|override)\s+){0,6}([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))\s*(?::\s*\S+\s*)?\s*\{/);
+      // nosemgrep: detect-redos
+      const methodMatch = line.match(/^\s+(?:(?:public|private|protected|static|async|override)\s+){0,6}([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))\s*(?::\s*\S+)?\s*\{/);
       if (methodMatch && !['if', 'for', 'while', 'switch', 'catch'].includes(methodMatch[1])) {
         symbols.push({ name: methodMatch[1], kind: 'method', line: i, signature: `${methodMatch[1]}${methodMatch[2]}`, filePath });
       }

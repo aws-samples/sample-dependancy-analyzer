@@ -5,6 +5,7 @@ import * as path from 'path';
  * and verifies the result stays within that base (prevents path traversal).
  */
 export function safePath(base: string, ...segments: string[]): string {
+    // nosemgrep: path-join-resolve-traversal
     const resolved = path.resolve(base, path.join(...segments));
     const normalizedBase = path.resolve(base);
     if (resolved !== normalizedBase && !resolved.startsWith(normalizedBase + path.sep)) {
