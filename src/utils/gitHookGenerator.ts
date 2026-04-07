@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
+import { safePath } from './pathValidator';
 
 export class GitHookGenerator {
   static async generatePreCommitHook(workspaceRoot: string): Promise<void> {
@@ -11,12 +12,12 @@ export class GitHookGenerator {
       return;
     }
 
-    const hooksDir = path.join(gitDir, 'hooks');
+    const hooksDir = safePath(gitDir, 'hooks');
     if (!fs.existsSync(hooksDir)) {
       fs.mkdirSync(hooksDir, { recursive: true });
     }
 
-    const hookPath = path.join(hooksDir, 'pre-commit');
+    const hookPath = safePath(hooksDir, 'pre-commit');
     const existingHook = fs.existsSync(hookPath) ? fs.readFileSync(hookPath, 'utf-8') : null;
 
     if (existingHook && existingHook.includes('dependency-impact-check')) {
@@ -44,7 +45,7 @@ export class GitHookGenerator {
     const gitDir = await this.findGitDir(workspaceRoot);
     if (!gitDir) { return; }
 
-    const hookPath = path.join(gitDir, 'hooks', 'pre-commit');
+    const hookPath = safePath(gitDir, 'hooks', 'pre-commit');
     if (!fs.existsSync(hookPath)) {
       vscode.window.showInformationMessage('No pre-commit hook found.');
       return;
@@ -122,7 +123,20 @@ exit 0
         if (stat.isFile()) {
           const content = fs.readFileSync(gitPath, 'utf-8').trim();
           const match = content.match(/^gitdir:\s*(.+)$/);
-          if (match) { return path.resolve(current, match[1]); }
+          if (match) {
+            const resolved = path.resolve(current, match[1].trim());
+            const normalizedStart = path.resolve(startPath);
+            // Allow gitdir if it is within workspace root
+            if (resolved.startsWith(normalizedStart + path.sep) || resolved === normalizedStart) {
+              return resolved;
+            }
+            // Allow absolute paths without traversal (legitimate worktrees)
+            if (path.isAbsolute(match[1].trim()) && !match[1].includes('..')) {
+              return resolved;
+            }
+            // Reject relative gitdir paths that escape workspace root
+            return null;
+          }
         }
       }
       const parent = path.dirname(current);

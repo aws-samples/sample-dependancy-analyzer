@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class JavaDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -11,8 +12,8 @@ export class JavaDependencyParser {
       devDependencies: []
     };
 
-    const pomPath = path.join(rootPath, 'pom.xml');
-    if (fs.existsSync(pomPath)) {
+    const pomPath = safeTryPath(rootPath, 'pom.xml');
+    if (pomPath && fs.existsSync(pomPath)) {
       const parsed = this.parsePom(pomPath);
       tree.projectName = parsed.name || tree.projectName;
       tree.projectVersion = parsed.version;
@@ -24,8 +25,8 @@ export class JavaDependencyParser {
     // Gradle build files
     const gradlePaths = ['build.gradle', 'build.gradle.kts'];
     for (const gradleFile of gradlePaths) {
-      const gradlePath = path.join(rootPath, gradleFile);
-      if (fs.existsSync(gradlePath)) {
+      const gradlePath = safeTryPath(rootPath, gradleFile);
+      if (gradlePath && fs.existsSync(gradlePath)) {
         const parsed = this.parseGradle(gradlePath);
         tree.projectName = parsed.name || tree.projectName;
         tree.projectVersion = parsed.version;
@@ -123,10 +124,10 @@ export class JavaDependencyParser {
       }
 
       // Try to get project name from settings.gradle
-      const settingsPath = path.join(path.dirname(filePath), 'settings.gradle');
-      const settingsKtsPath = path.join(path.dirname(filePath), 'settings.gradle.kts');
+      const settingsPath = safeTryPath(path.dirname(filePath), 'settings.gradle');
+      const settingsKtsPath = safeTryPath(path.dirname(filePath), 'settings.gradle.kts');
       for (const sp of [settingsPath, settingsKtsPath]) {
-        if (fs.existsSync(sp)) {
+        if (sp && fs.existsSync(sp)) {
           const settingsContent = fs.readFileSync(sp, 'utf-8');
           const nameMatch = settingsContent.match(/rootProject\.name\s*=\s*["']([^"']+)["']/);
           if (nameMatch) {

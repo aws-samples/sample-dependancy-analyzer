@@ -88,7 +88,7 @@ class ImpactPreviewPanel {
         return this.wrapHtml(`
       <div class="idle">
         <div class="idle-icon">$(shield)</div>
-        <p>${message}</p>
+        <p>${this.esc(message)}</p>
       </div>
     `);
     }

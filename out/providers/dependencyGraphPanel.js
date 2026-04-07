@@ -84,7 +84,8 @@ class DependencyGraphPanel {
     }
     getWebviewContent(tree) {
         const { nodes, edges } = this.buildGraph(tree);
-        const graphData = JSON.stringify({ nodes, edges, projectName: tree.projectName });
+        const graphData = JSON.stringify({ nodes, edges, projectName: tree.projectName })
+            .replace(/<\//g, '<\\/');
         return `<!DOCTYPE html>
 <html lang="en">
 <head>

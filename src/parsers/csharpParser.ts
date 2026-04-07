@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class CSharpDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -97,7 +98,8 @@ export class CSharpDependencyParser {
       try {
         return fs.readdirSync(rootPath)
           .filter((f: string) => f.endsWith('.csproj'))
-          .map((f: string) => path.join(rootPath, f));
+          .map((f: string) => safeTryPath(rootPath, f))
+          .filter((f): f is string => f !== null);
       } catch {
         return [];
       }

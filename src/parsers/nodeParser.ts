@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class NodeDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -11,8 +12,8 @@ export class NodeDependencyParser {
       devDependencies: []
     };
 
-    const packageJsonPath = path.join(rootPath, 'package.json');
-    if (!fs.existsSync(packageJsonPath)) {
+    const packageJsonPath = safeTryPath(rootPath, 'package.json');
+    if (!packageJsonPath || !fs.existsSync(packageJsonPath)) {
       return tree;
     }
 

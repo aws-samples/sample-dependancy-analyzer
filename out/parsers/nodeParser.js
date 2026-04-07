@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.NodeDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class NodeDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -44,8 +45,8 @@ class NodeDependencyParser {
             dependencies: [],
             devDependencies: []
         };
-        const packageJsonPath = path.join(rootPath, 'package.json');
-        if (!fs.existsSync(packageJsonPath)) {
+        const packageJsonPath = (0, pathValidator_1.safeTryPath)(rootPath, 'package.json');
+        if (!packageJsonPath || !fs.existsSync(packageJsonPath)) {
             return tree;
         }
         try {

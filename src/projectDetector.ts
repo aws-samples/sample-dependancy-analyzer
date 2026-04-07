@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
+import { safeTryPath } from './utils/pathValidator';
 
 export type ProjectType = 'python' | 'java' | 'nodejs' | 'go' | 'rust' | 'csharp' | 'ruby' | 'unknown';
 
@@ -29,8 +30,8 @@ export class ProjectDetector {
       if (type === 'unknown') { continue; }
       const existing: string[] = [];
       for (const fileName of fileNames) {
-        const filePath = path.join(workspaceRoot, fileName);
-        if (fs.existsSync(filePath)) { existing.push(filePath); }
+        const filePath = safeTryPath(workspaceRoot, fileName);
+        if (filePath && fs.existsSync(filePath)) { existing.push(filePath); }
       }
       if (existing.length > 0) {
         foundFiles.push({ type: type as ProjectType, files: existing });
@@ -42,7 +43,8 @@ export class ProjectDetector {
       const entries = fs.readdirSync(workspaceRoot);
       const csprojFiles = entries
         .filter((f: string) => f.endsWith('.csproj'))
-        .map((f: string) => path.join(workspaceRoot, f));
+        .map((f: string) => safeTryPath(workspaceRoot, f))
+        .filter((f): f is string => f !== null);
       if (csprojFiles.length > 0) {
         foundFiles.push({ type: 'csharp', files: csprojFiles });
       }

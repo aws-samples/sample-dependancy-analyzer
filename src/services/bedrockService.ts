@@ -379,19 +379,21 @@ For each symbol type, give: why it might be there, recommended action, and risk 
     const dateStamp   = amzDate.slice(0, 8);
     const payloadHash = this.sha256Hex(body);
 
-    const headers: Record<string, string> = {
-      'content-type': 'application/json',
-      'host': host,
-      'x-amz-date': amzDate,
-      'x-amz-content-sha256': payloadHash
-    };
+    // Build headers as sorted tuple array for stable key ordering (SigV4 requirement)
+    const headerEntries: [string, string][] = [
+      ['content-type', 'application/json'],
+      ['host', host],
+      ['x-amz-content-sha256', payloadHash],
+      ['x-amz-date', amzDate]
+    ];
     if (config.sessionToken) {
-      headers['x-amz-security-token'] = config.sessionToken;
+      headerEntries.push(['x-amz-security-token', config.sessionToken]);
     }
+    headerEntries.sort((a, b) => a[0].localeCompare(b[0]));
 
-    const sortedKeys       = Object.keys(headers).sort();
-    const canonicalHeaders = sortedKeys.map(k => `${k}:${headers[k]}\n`).join('');
-    const signedHeaders    = sortedKeys.join(';');
+    const headers: Record<string, string> = Object.fromEntries(headerEntries);
+    const canonicalHeaders = headerEntries.map(([k, v]) => `${k}:${v}\n`).join('');
+    const signedHeaders    = headerEntries.map(([k]) => k).join(';');
 
     const canonicalRequest = [method, path, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
 

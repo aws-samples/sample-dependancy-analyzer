@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class RustDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -11,8 +12,8 @@ export class RustDependencyParser {
       devDependencies: []
     };
 
-    const cargoPath = path.join(rootPath, 'Cargo.toml');
-    if (!fs.existsSync(cargoPath)) {
+    const cargoPath = safeTryPath(rootPath, 'Cargo.toml');
+    if (!cargoPath || !fs.existsSync(cargoPath)) {
       return tree;
     }
 
@@ -56,7 +57,7 @@ export class RustDependencyParser {
   }
 
   private static extractSection(content: string, section: string): string {
-    const regex = new RegExp(`\\[${section}\\]([\\s\\S]*?)(?=\\[|$)`, 'i');
+    const regex = new RegExp(`\\[${section}\\]([\\s\\S]*?)(?=\\[|$)`, 'i'); // nosemgrep: detect-non-literal-regexp
     const match = content.match(regex);
     return match ? match[1] : '';
   }

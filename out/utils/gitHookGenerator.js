@@ -37,6 +37,7 @@ exports.GitHookGenerator = void 0;
 const vscode = __importStar(require("vscode"));
 const path = __importStar(require("path"));
 const fs = __importStar(require("fs"));
+const pathValidator_1 = require("./pathValidator");
 class GitHookGenerator {
     static async generatePreCommitHook(workspaceRoot) {
         const gitDir = await this.findGitDir(workspaceRoot);
@@ -44,11 +45,11 @@ class GitHookGenerator {
             vscode.window.showWarningMessage('No .git directory found. Is this a git repository?');
             return;
         }
-        const hooksDir = path.join(gitDir, 'hooks');
+        const hooksDir = (0, pathValidator_1.safePath)(gitDir, 'hooks');
         if (!fs.existsSync(hooksDir)) {
             fs.mkdirSync(hooksDir, { recursive: true });
         }
-        const hookPath = path.join(hooksDir, 'pre-commit');
+        const hookPath = (0, pathValidator_1.safePath)(hooksDir, 'pre-commit');
         const existingHook = fs.existsSync(hookPath) ? fs.readFileSync(hookPath, 'utf-8') : null;
         if (existingHook && existingHook.includes('dependency-impact-check')) {
             const choice = await vscode.window.showWarningMessage('A dependency impact pre-commit hook already exists. Replace it?', 'Replace', 'Cancel');
@@ -69,7 +70,7 @@ class GitHookGenerator {
         if (!gitDir) {
             return;
         }
-        const hookPath = path.join(gitDir, 'hooks', 'pre-commit');
+        const hookPath = (0, pathValidator_1.safePath)(gitDir, 'hooks', 'pre-commit');
         if (!fs.existsSync(hookPath)) {
             vscode.window.showInformationMessage('No pre-commit hook found.');
             return;
@@ -146,7 +147,18 @@ exit 0
                     const content = fs.readFileSync(gitPath, 'utf-8').trim();
                     const match = content.match(/^gitdir:\s*(.+)$/);
                     if (match) {
-                        return path.resolve(current, match[1]);
+                        const resolved = path.resolve(current, match[1].trim());
+                        const normalizedStart = path.resolve(startPath);
+                        // Allow gitdir if it is within workspace root
+                        if (resolved.startsWith(normalizedStart + path.sep) || resolved === normalizedStart) {
+                            return resolved;
+                        }
+                        // Allow absolute paths without traversal (legitimate worktrees)
+                        if (path.isAbsolute(match[1].trim()) && !match[1].includes('..')) {
+                            return resolved;
+                        }
+                        // Reject relative gitdir paths that escape workspace root
+                        return null;
                     }
                 }
             }

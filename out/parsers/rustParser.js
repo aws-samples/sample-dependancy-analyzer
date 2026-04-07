@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RustDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class RustDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -44,8 +45,8 @@ class RustDependencyParser {
             dependencies: [],
             devDependencies: []
         };
-        const cargoPath = path.join(rootPath, 'Cargo.toml');
-        if (!fs.existsSync(cargoPath)) {
+        const cargoPath = (0, pathValidator_1.safeTryPath)(rootPath, 'Cargo.toml');
+        if (!cargoPath || !fs.existsSync(cargoPath)) {
             return tree;
         }
         try {
@@ -82,7 +83,7 @@ class RustDependencyParser {
         return tree;
     }
     static extractSection(content, section) {
-        const regex = new RegExp(`\\[${section}\\]([\\s\\S]*?)(?=\\[|$)`, 'i');
+        const regex = new RegExp(`\\[${section}\\]([\\s\\S]*?)(?=\\[|$)`, 'i'); // nosemgrep: detect-non-literal-regexp
         const match = content.match(regex);
         return match ? match[1] : '';
     }

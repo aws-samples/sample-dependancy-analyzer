@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class GoDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -11,8 +12,8 @@ export class GoDependencyParser {
       devDependencies: []
     };
 
-    const goModPath = path.join(rootPath, 'go.mod');
-    if (!fs.existsSync(goModPath)) {
+    const goModPath = safeTryPath(rootPath, 'go.mod');
+    if (!goModPath || !fs.existsSync(goModPath)) {
       return tree;
     }
 

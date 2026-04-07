@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PythonDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class PythonDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -45,8 +46,8 @@ class PythonDependencyParser {
             devDependencies: []
         };
         // Try pyproject.toml first (modern Python projects)
-        const pyprojectPath = path.join(rootPath, 'pyproject.toml');
-        if (fs.existsSync(pyprojectPath)) {
+        const pyprojectPath = (0, pathValidator_1.safeTryPath)(rootPath, 'pyproject.toml');
+        if (pyprojectPath && fs.existsSync(pyprojectPath)) {
             const parsed = this.parsePyproject(pyprojectPath);
             tree.dependencies.push(...parsed.deps);
             tree.devDependencies.push(...parsed.devDeps);
@@ -55,30 +56,30 @@ class PythonDependencyParser {
             return tree;
         }
         // Try requirements.txt
-        const requirementsPath = path.join(rootPath, 'requirements.txt');
-        if (fs.existsSync(requirementsPath)) {
+        const requirementsPath = (0, pathValidator_1.safeTryPath)(rootPath, 'requirements.txt');
+        if (requirementsPath && fs.existsSync(requirementsPath)) {
             tree.dependencies.push(...this.parseRequirements(requirementsPath));
         }
         // Try dev requirements
         const devRequirementsFiles = ['requirements-dev.txt', 'requirements_dev.txt', 'dev-requirements.txt'];
         for (const fname of devRequirementsFiles) {
-            const devPath = path.join(rootPath, fname);
-            if (fs.existsSync(devPath)) {
+            const devPath = (0, pathValidator_1.safeTryPath)(rootPath, fname);
+            if (devPath && fs.existsSync(devPath)) {
                 const devDeps = this.parseRequirements(devPath).map(d => ({ ...d, isDev: true }));
                 tree.devDependencies.push(...devDeps);
                 break;
             }
         }
         // Try Pipfile
-        const pipfilePath = path.join(rootPath, 'Pipfile');
-        if (fs.existsSync(pipfilePath) && tree.dependencies.length === 0) {
+        const pipfilePath = (0, pathValidator_1.safeTryPath)(rootPath, 'Pipfile');
+        if (pipfilePath && fs.existsSync(pipfilePath) && tree.dependencies.length === 0) {
             const parsed = this.parsePipfile(pipfilePath);
             tree.dependencies.push(...parsed.deps);
             tree.devDependencies.push(...parsed.devDeps);
         }
         // Try setup.py / setup.cfg
-        const setupPyPath = path.join(rootPath, 'setup.py');
-        if (fs.existsSync(setupPyPath) && tree.dependencies.length === 0) {
+        const setupPyPath = (0, pathValidator_1.safeTryPath)(rootPath, 'setup.py');
+        if (setupPyPath && fs.existsSync(setupPyPath) && tree.dependencies.length === 0) {
             tree.dependencies.push(...this.parseSetupPy(setupPyPath));
         }
         return tree;

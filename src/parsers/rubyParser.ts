@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Dependency, DependencyTree } from './index';
+import { safeTryPath } from '../utils/pathValidator';
 
 export class RubyDependencyParser {
   static async parse(rootPath: string): Promise<DependencyTree> {
@@ -11,8 +12,8 @@ export class RubyDependencyParser {
       devDependencies: []
     };
 
-    const gemfilePath = path.join(rootPath, 'Gemfile');
-    if (!fs.existsSync(gemfilePath)) {
+    const gemfilePath = safeTryPath(rootPath, 'Gemfile');
+    if (!gemfilePath || !fs.existsSync(gemfilePath)) {
       return tree;
     }
 
@@ -84,7 +85,8 @@ export class RubyDependencyParser {
     try {
       return fs.readdirSync(rootPath)
         .filter(f => f.endsWith('.gemspec'))
-        .map(f => path.join(rootPath, f));
+        .map(f => safeTryPath(rootPath, f))
+        .filter((f): f is string => f !== null);
     } catch {
       return [];
     }

@@ -137,7 +137,7 @@ class ImpactAnalyzer {
     extractExportedNames(filePath, languageId) {
         const names = [];
         try {
-            const content = fs.readFileSync(filePath, 'utf-8');
+            const content = fs.readFileSync(filePath, 'utf-8'); // nosemgrep: detect-non-literal-fs-filename
             const lines = content.split('\n');
             for (const line of lines) {
                 let m;
@@ -210,29 +210,55 @@ class ImpactAnalyzer {
         return usages;
     }
     buildSearchPatterns(symbolName, languageId) {
+        // Symbol names are identifier-shaped strings; escaped to neutralize any regex special chars
         const escaped = symbolName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const patterns = [];
+        // nosemgrep: detect-non-literal-regexp — escaped symbol names are safe for RegExp construction
         switch (languageId) {
             case 'python':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`\\bimport\\s+${escaped}\\b`), new RegExp(`\\.${escaped}\\s*\\(`), new RegExp(`\\bfrom\\s+\\S+\\s+import\\s+(?:[\\w,\\s]*\\b${escaped}\\b)`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bimport\\s+${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\.${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bfrom\\s+\\S+\\s+import\\s+(?:[\\w,\\s]*\\b${escaped}\\b)`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             case 'java':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`new\\s+${escaped}\\s*\\(`), new RegExp(`\\bextends\\s+${escaped}\\b`), new RegExp(`\\bimplements\\s+(?:[\\w,\\s]*\\b${escaped}\\b)`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`new\\s+${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bextends\\s+${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bimplements\\s+(?:[\\w,\\s]*\\b${escaped}\\b)`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             case 'go':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`\\.${escaped}\\s*\\(`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\.${escaped}\\s*\\(`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             case 'rust':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`use\\s+.*::${escaped}`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`use\\s+.*::${escaped}`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             case 'csharp':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`new\\s+${escaped}\\s*\\(`), new RegExp(`:\\s*${escaped}\\b`), new RegExp(`\\boverride\\s+\\S+\\s+${escaped}`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`new\\s+${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`:\\s*${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\boverride\\s+\\S+\\s+${escaped}`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             case 'ruby':
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`\\.${escaped}\\b`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\.${escaped}\\b`) // nosemgrep: detect-non-literal-regexp
+                );
                 break;
             default: // javascript/typescript
-                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), new RegExp(`\\bimport\\s+.*\\b${escaped}\\b`), new RegExp(`\\bnew\\s+${escaped}\\b`), new RegExp(`\\.${escaped}\\s*\\(`), new RegExp(`:\\s*${escaped}\\b`), new RegExp(`extends\\s+${escaped}\\b`));
+                patterns.push(new RegExp(`\\b${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bimport\\s+.*\\b${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\bnew\\s+${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`\\.${escaped}\\s*\\(`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`:\\s*${escaped}\\b`), // nosemgrep: detect-non-literal-regexp
+                new RegExp(`extends\\s+${escaped}\\b`) // nosemgrep: detect-non-literal-regexp
+                );
         }
         return patterns;
     }

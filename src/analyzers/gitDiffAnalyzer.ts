@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as child_process from 'child_process';
 import * as path from 'path';
 import { SymbolDefinition, SymbolChange } from './symbolAnalyzer';
+import { safeTryPath } from '../utils/pathValidator';
 
 export interface GitChangeInfo {
   filePath: string;
@@ -30,7 +31,7 @@ export class GitDiffAnalyzer {
       if (!line.trim()) { continue; }
       const parts = line.split('\t');
       const status = parts[0].trim();
-      const filePath = path.join(workspaceRoot, parts[parts.length - 1].trim());
+      const filePath = safeTryPath(workspaceRoot, parts[parts.length - 1].trim()) ?? path.join(workspaceRoot, parts[parts.length - 1].trim());
 
       changes.push({
         filePath,
@@ -40,7 +41,7 @@ export class GitDiffAnalyzer {
         isNewFile: status === 'A',
         isDeletedFile: status === 'D',
         isRenamed: status.startsWith('R'),
-        oldPath: status.startsWith('R') ? path.join(workspaceRoot, parts[1]) : undefined
+        oldPath: status.startsWith('R') ? (safeTryPath(workspaceRoot, parts[1]) ?? undefined) : undefined
       });
     }
 

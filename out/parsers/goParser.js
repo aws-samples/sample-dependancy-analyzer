@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.GoDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class GoDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -44,8 +45,8 @@ class GoDependencyParser {
             dependencies: [],
             devDependencies: []
         };
-        const goModPath = path.join(rootPath, 'go.mod');
-        if (!fs.existsSync(goModPath)) {
+        const goModPath = (0, pathValidator_1.safeTryPath)(rootPath, 'go.mod');
+        if (!goModPath || !fs.existsSync(goModPath)) {
             return tree;
         }
         try {

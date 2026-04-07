@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RubyDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class RubyDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -44,8 +45,8 @@ class RubyDependencyParser {
             dependencies: [],
             devDependencies: []
         };
-        const gemfilePath = path.join(rootPath, 'Gemfile');
-        if (!fs.existsSync(gemfilePath)) {
+        const gemfilePath = (0, pathValidator_1.safeTryPath)(rootPath, 'Gemfile');
+        if (!gemfilePath || !fs.existsSync(gemfilePath)) {
             return tree;
         }
         try {
@@ -118,7 +119,8 @@ class RubyDependencyParser {
         try {
             return fs.readdirSync(rootPath)
                 .filter(f => f.endsWith('.gemspec'))
-                .map(f => path.join(rootPath, f));
+                .map(f => (0, pathValidator_1.safeTryPath)(rootPath, f))
+                .filter((f) => f !== null);
         }
         catch {
             return [];

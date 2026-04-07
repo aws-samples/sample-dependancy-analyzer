@@ -37,6 +37,7 @@ exports.CSharpDependencyParser = void 0;
 const vscode = __importStar(require("vscode"));
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class CSharpDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -122,7 +123,8 @@ class CSharpDependencyParser {
             try {
                 return fs.readdirSync(rootPath)
                     .filter((f) => f.endsWith('.csproj'))
-                    .map((f) => path.join(rootPath, f));
+                    .map((f) => (0, pathValidator_1.safeTryPath)(rootPath, f))
+                    .filter((f) => f !== null);
             }
             catch {
                 return [];

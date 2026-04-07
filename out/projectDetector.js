@@ -37,6 +37,7 @@ exports.ProjectDetector = void 0;
 const vscode = __importStar(require("vscode"));
 const path = __importStar(require("path"));
 const fs = __importStar(require("fs"));
+const pathValidator_1 = require("./utils/pathValidator");
 class ProjectDetector {
     static async detectProject(workspaceRoot) {
         const foundFiles = [];
@@ -46,8 +47,8 @@ class ProjectDetector {
             }
             const existing = [];
             for (const fileName of fileNames) {
-                const filePath = path.join(workspaceRoot, fileName);
-                if (fs.existsSync(filePath)) {
+                const filePath = (0, pathValidator_1.safeTryPath)(workspaceRoot, fileName);
+                if (filePath && fs.existsSync(filePath)) {
                     existing.push(filePath);
                 }
             }
@@ -60,7 +61,8 @@ class ProjectDetector {
             const entries = fs.readdirSync(workspaceRoot);
             const csprojFiles = entries
                 .filter((f) => f.endsWith('.csproj'))
-                .map((f) => path.join(workspaceRoot, f));
+                .map((f) => (0, pathValidator_1.safeTryPath)(workspaceRoot, f))
+                .filter((f) => f !== null);
             if (csprojFiles.length > 0) {
                 foundFiles.push({ type: 'csharp', files: csprojFiles });
             }

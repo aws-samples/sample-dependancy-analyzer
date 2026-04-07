@@ -348,18 +348,20 @@ For each symbol type, give: why it might be there, recommended action, and risk 
         const amzDate = this.formatAmzDate(now);
         const dateStamp = amzDate.slice(0, 8);
         const payloadHash = this.sha256Hex(body);
-        const headers = {
-            'content-type': 'application/json',
-            'host': host,
-            'x-amz-date': amzDate,
-            'x-amz-content-sha256': payloadHash
-        };
+        // Build headers as sorted tuple array for stable key ordering (SigV4 requirement)
+        const headerEntries = [
+            ['content-type', 'application/json'],
+            ['host', host],
+            ['x-amz-content-sha256', payloadHash],
+            ['x-amz-date', amzDate]
+        ];
         if (config.sessionToken) {
-            headers['x-amz-security-token'] = config.sessionToken;
+            headerEntries.push(['x-amz-security-token', config.sessionToken]);
         }
-        const sortedKeys = Object.keys(headers).sort();
-        const canonicalHeaders = sortedKeys.map(k => `${k}:${headers[k]}\n`).join('');
-        const signedHeaders = sortedKeys.join(';');
+        headerEntries.sort((a, b) => a[0].localeCompare(b[0]));
+        const headers = Object.fromEntries(headerEntries);
+        const canonicalHeaders = headerEntries.map(([k, v]) => `${k}:${v}\n`).join('');
+        const signedHeaders = headerEntries.map(([k]) => k).join(';');
         const canonicalRequest = [method, path, '', canonicalHeaders, signedHeaders, payloadHash].join('\n');
         const service = 'bedrock';
         const credentialScope = `${dateStamp}/${config.region}/${service}/aws4_request`;

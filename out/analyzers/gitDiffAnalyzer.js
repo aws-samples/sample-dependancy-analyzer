@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.GitDiffAnalyzer = void 0;
 const child_process = __importStar(require("child_process"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class GitDiffAnalyzer {
     /**
      * Get files changed since last commit (or against a branch).
@@ -54,7 +55,7 @@ class GitDiffAnalyzer {
             }
             const parts = line.split('\t');
             const status = parts[0].trim();
-            const filePath = path.join(workspaceRoot, parts[parts.length - 1].trim());
+            const filePath = (0, pathValidator_1.safeTryPath)(workspaceRoot, parts[parts.length - 1].trim()) ?? path.join(workspaceRoot, parts[parts.length - 1].trim());
             changes.push({
                 filePath,
                 additions: 0,
@@ -63,7 +64,7 @@ class GitDiffAnalyzer {
                 isNewFile: status === 'A',
                 isDeletedFile: status === 'D',
                 isRenamed: status.startsWith('R'),
-                oldPath: status.startsWith('R') ? path.join(workspaceRoot, parts[1]) : undefined
+                oldPath: status.startsWith('R') ? ((0, pathValidator_1.safeTryPath)(workspaceRoot, parts[1]) ?? undefined) : undefined
             });
         }
         // Get line-level diff for each changed file

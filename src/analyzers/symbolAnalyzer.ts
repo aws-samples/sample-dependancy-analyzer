@@ -95,7 +95,7 @@ export class SymbolAnalyzer {
       }
 
       // Method declarations (simplified)
-      const methodMatch = line.match(/(?:public|protected|private|static|final|synchronized|abstract)\s+(?:[\w<>\[\],\s]+)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)\s*(?:throws\s+\S+)?\s*\{?/);
+      const methodMatch = line.match(/(?:public|protected|private|static|final|synchronized|abstract)\s+(?:[\w<>\[\],\s]{1,80}?)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(([^)]*)\)\s*(?:throws\s+\S+)?\s*\{?/);
       if (methodMatch && !line.includes('=') && !line.startsWith('//')) {
         symbols.push({
           name: methodMatch[1],
@@ -145,7 +145,7 @@ export class SymbolAnalyzer {
       }
 
       // Class methods
-      const methodMatch = line.match(/^\s+(?:(?:public|private|protected|static|async|override)\s+)*([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))\s*(?::\s*\S+\s*)?\s*\{/);
+      const methodMatch = line.match(/^\s+(?:(?:public|private|protected|static|async|override)\s+){0,6}([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))\s*(?::\s*\S+\s*)?\s*\{/);
       if (methodMatch && !['if', 'for', 'while', 'switch', 'catch'].includes(methodMatch[1])) {
         symbols.push({ name: methodMatch[1], kind: 'method', line: i, signature: `${methodMatch[1]}${methodMatch[2]}`, filePath });
       }

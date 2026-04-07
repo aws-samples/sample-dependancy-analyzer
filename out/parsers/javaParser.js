@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.JavaDependencyParser = void 0;
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
+const pathValidator_1 = require("../utils/pathValidator");
 class JavaDependencyParser {
     static async parse(rootPath) {
         const tree = {
@@ -44,8 +45,8 @@ class JavaDependencyParser {
             dependencies: [],
             devDependencies: []
         };
-        const pomPath = path.join(rootPath, 'pom.xml');
-        if (fs.existsSync(pomPath)) {
+        const pomPath = (0, pathValidator_1.safeTryPath)(rootPath, 'pom.xml');
+        if (pomPath && fs.existsSync(pomPath)) {
             const parsed = this.parsePom(pomPath);
             tree.projectName = parsed.name || tree.projectName;
             tree.projectVersion = parsed.version;
@@ -56,8 +57,8 @@ class JavaDependencyParser {
         // Gradle build files
         const gradlePaths = ['build.gradle', 'build.gradle.kts'];
         for (const gradleFile of gradlePaths) {
-            const gradlePath = path.join(rootPath, gradleFile);
-            if (fs.existsSync(gradlePath)) {
+            const gradlePath = (0, pathValidator_1.safeTryPath)(rootPath, gradleFile);
+            if (gradlePath && fs.existsSync(gradlePath)) {
                 const parsed = this.parseGradle(gradlePath);
                 tree.projectName = parsed.name || tree.projectName;
                 tree.projectVersion = parsed.version;
@@ -135,10 +136,10 @@ class JavaDependencyParser {
                 version = versionMatch[1];
             }
             // Try to get project name from settings.gradle
-            const settingsPath = path.join(path.dirname(filePath), 'settings.gradle');
-            const settingsKtsPath = path.join(path.dirname(filePath), 'settings.gradle.kts');
+            const settingsPath = (0, pathValidator_1.safeTryPath)(path.dirname(filePath), 'settings.gradle');
+            const settingsKtsPath = (0, pathValidator_1.safeTryPath)(path.dirname(filePath), 'settings.gradle.kts');
             for (const sp of [settingsPath, settingsKtsPath]) {
-                if (fs.existsSync(sp)) {
+                if (sp && fs.existsSync(sp)) {
                     const settingsContent = fs.readFileSync(sp, 'utf-8');
                     const nameMatch = settingsContent.match(/rootProject\.name\s*=\s*["']([^"']+)["']/);
                     if (nameMatch) {
