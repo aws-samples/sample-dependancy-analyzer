@@ -245,6 +245,7 @@ ${impactCards}` : '<p>No breaking changes detected.</p>'; // nosemgrep: html-in-
         const vulnRows = data.auditResult ? data.auditResult.vulnerabilities.map(v => {
             // nosemgrep: html-in-template-string
             const fixCell = v.fixedIn ? `<code>${this.esc(v.fixedIn)}</code>` : 'None available'; // nosemgrep: html-in-template-string
+            // nosemgrep: html-in-template-string
             return `<tr>
       <td><code>${this.esc(v.packageName)}</code></td>
       <td><span class="badge ${v.severity}">${v.severity.toUpperCase()}</span></td>

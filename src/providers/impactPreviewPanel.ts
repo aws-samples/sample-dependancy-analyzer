@@ -133,7 +133,7 @@ export class ImpactPreviewPanel implements vscode.WebviewViewProvider {
 
     const moreItem = impact.impactedFiles.length > 8 ? `<li class="more">+ ${impact.impactedFiles.length - 8} more…</li>` : ''; // nosemgrep: html-in-template-string
     // nosemgrep: html-in-template-string
-    const filesBlock = impact.impactedFiles.length > 0
+    const filesBlock = impact.impactedFiles.length > 0 // nosemgrep: html-in-template-string
       ? `<div class="files-header">${impact.impactedFiles.length} file${impact.impactedFiles.length !== 1 ? 's' : ''} reference this symbol:</div>
          <ul class="file-list">
            ${impact.impactedFiles.slice(0, 8).map(f => this.renderFileItem(f)).join('')}

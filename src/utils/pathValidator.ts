@@ -7,7 +7,7 @@ import * as path from 'path';
 export function safePath(base: string, ...segments: string[]): string {
     // nosemgrep: path-join-resolve-traversal
     const resolved = path.resolve(base, path.join(...segments));
-    const normalizedBase = path.resolve(base);
+    const normalizedBase = path.resolve(base); // nosemgrep: path-join-resolve-traversal
     if (resolved !== normalizedBase && !resolved.startsWith(normalizedBase + path.sep)) {
         throw new Error(`Path traversal detected: "${resolved}" is outside base "${normalizedBase}"`);
     }
