@@ -1,0 +1,409 @@
+{
+  "name": "dependency-impact-analyzer",
+  "displayName": "Dependency Impact Analyzer",
+  "description": "AI-powered dependency impact analysis for Python, Java, Node.js, Go, Rust, C#, and Ruby with Amazon Bedrock integration",
+  "version": "2.0.0",
+  "publisher": "BhaskarPathak",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "dependency", "impact", "analysis", "python", "java", "nodejs",
+    "go", "rust", "csharp", "ruby", "refactoring", "ai", "bedrock", "claude"
+  ],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:java",
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact",
+    "onLanguage:go",
+    "onLanguage:rust",
+    "onLanguage:csharp",
+    "onLanguage:ruby",
+    "workspaceContains:**/package.json",
+    "workspaceContains:**/requirements.txt",
+    "workspaceContains:**/pom.xml",
+    "workspaceContains:**/build.gradle",
+    "workspaceContains:**/go.mod",
+    "workspaceContains:**/Cargo.toml",
+    "workspaceContains:**/*.csproj",
+    "workspaceContains:**/Gemfile"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "dependencyImpact.analyze",
+        "title": "Analyze Dependency Impact",
+        "category": "Dependency Impact",
+        "icon": "$(search)"
+      },
+      {
+        "command": "dependencyImpact.showDependencies",
+        "title": "Show Project Dependencies",
+        "category": "Dependency Impact",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "dependencyImpact.refreshDependencies",
+        "title": "Refresh Dependencies",
+        "category": "Dependency Impact",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dependencyImpact.clearDiagnostics",
+        "title": "Clear Impact Diagnostics",
+        "category": "Dependency Impact",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "dependencyImpact.showDependencyGraph",
+        "title": "Show Dependency Graph",
+        "category": "Dependency Impact",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "dependencyImpact.detectCircularDeps",
+        "title": "Detect Circular Dependencies",
+        "category": "Dependency Impact",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "dependencyImpact.findDeadCode",
+        "title": "Find Unused Symbols (Dead Code)",
+        "category": "Dependency Impact",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "dependencyImpact.runSecurityAudit",
+        "title": "Run Security Audit",
+        "category": "Dependency Impact",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "dependencyImpact.generateAISuggestions",
+        "title": "Generate AI Refactoring Suggestions",
+        "category": "Dependency Impact",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "dependencyImpact.generatePRDescription",
+        "title": "Generate PR Description",
+        "category": "Dependency Impact",
+        "icon": "$(git-pull-request)"
+      },
+      {
+        "command": "dependencyImpact.exportReportHTML",
+        "title": "Export Impact Report (HTML)",
+        "category": "Dependency Impact",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "dependencyImpact.exportReportMarkdown",
+        "title": "Export Impact Report (Markdown)",
+        "category": "Dependency Impact",
+        "icon": "$(markdown)"
+      },
+      {
+        "command": "dependencyImpact.exportReportJSON",
+        "title": "Export Impact Report (JSON)",
+        "category": "Dependency Impact",
+        "icon": "$(json)"
+      },
+      {
+        "command": "dependencyImpact.analyzeGitDiff",
+        "title": "Analyze Changes Since Last Commit (Git Diff)",
+        "category": "Dependency Impact",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "dependencyImpact.generatePreCommitHook",
+        "title": "Install Pre-Commit Hook",
+        "category": "Dependency Impact",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "dependencyImpact.removePreCommitHook",
+        "title": "Remove Pre-Commit Hook",
+        "category": "Dependency Impact"
+      },
+      {
+        "command": "dependencyImpact.openSettings",
+        "title": "Open Settings UI",
+        "category": "Dependency Impact",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "dependencyImpact.setupBedrock",
+        "title": "Configure AI Provider Credentials",
+        "category": "Dependency Impact",
+        "icon": "$(key)"
+      },
+      {
+        "command": "dependencyImpact.setupAnthropicKey",
+        "title": "Set Anthropic API Key",
+        "category": "Dependency Impact",
+        "icon": "$(key)"
+      },
+      {
+        "command": "dependencyImpact.clearHistory",
+        "title": "Clear Impact History",
+        "category": "Dependency Impact",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "dependencyImpact.showImpactDetails",
+        "title": "Show Impact Details",
+        "category": "Dependency Impact"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "dependencyImpactView",
+          "name": "Dependency Impact",
+          "icon": "$(package)",
+          "contextualTitle": "Dependency Impact Analyzer"
+        },
+        {
+          "id": "dependencyImpactHistory",
+          "name": "Impact History",
+          "icon": "$(history)",
+          "contextualTitle": "Impact History"
+        }
+      ],
+      "panel": [
+        {
+          "id": "dependencyImpactPreview",
+          "name": "Impact Preview",
+          "icon": "$(warning)",
+          "contextualTitle": "Impact Preview — Before Save"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "dependencyImpact.refreshDependencies",
+          "when": "view == dependencyImpactView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dependencyImpact.showDependencyGraph",
+          "when": "view == dependencyImpactView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dependencyImpact.clearDiagnostics",
+          "when": "view == dependencyImpactView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dependencyImpact.openSettings",
+          "when": "view == dependencyImpactView",
+          "group": "navigation@4"
+        },
+        {
+          "command": "dependencyImpact.clearHistory",
+          "when": "view == dependencyImpactHistory",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "dependencyImpact.analyze",
+          "when": "editorLangId =~ /python|java|javascript|typescript|go|rust|csharp|ruby/",
+          "group": "1_modification@1"
+        },
+        {
+          "command": "dependencyImpact.generateAISuggestions",
+          "when": "editorLangId =~ /python|java|javascript|typescript|go|rust|csharp|ruby/",
+          "group": "1_modification@2"
+        },
+        {
+          "command": "dependencyImpact.findDeadCode",
+          "when": "editorLangId =~ /python|java|javascript|typescript/",
+          "group": "1_modification@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dependencyImpact.showImpactDetails",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Dependency Impact Analyzer",
+      "properties": {
+        "dependencyImpact.enableRealTimeAnalysis": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable real-time impact analysis as you type"
+        },
+        "dependencyImpact.analysisDelay": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 200,
+          "maximum": 30000,
+          "description": "Delay in milliseconds before running real-time analysis after a keystroke"
+        },
+        "dependencyImpact.showCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show code lens hints above functions and classes with impact information"
+        },
+        "dependencyImpact.maxSearchDepth": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Maximum number of files to search when looking for symbol usages"
+        },
+        "dependencyImpact.excludePatterns": {
+          "type": "array",
+          "default": [
+            "**/node_modules/**",
+            "**/.venv/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/__pycache__/**",
+            "**/target/**",
+            "**/bin/**",
+            "**/obj/**"
+          ],
+          "description": "Glob patterns to exclude from all analysis (usages search, dead code, circular deps)"
+        },
+        "dependencyImpact.enableTransitiveAnalysis": {
+          "type": "boolean",
+          "default": true,
+          "description": "Find transitive (indirect) impacts — files that depend on files that depend on your changed symbol"
+        },
+        "dependencyImpact.maxTransitiveDepth": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Maximum number of transitive hops to trace (higher values are slower)"
+        },
+        "dependencyImpact.enableGitDiffAnalysis": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use git diff against HEAD for change detection instead of in-memory comparison (more accurate, requires git)"
+        },
+        "dependencyImpact.enableCircularDependencyCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Detect circular import/dependency chains when running analysis"
+        },
+        "dependencyImpact.enableDeadCodeDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Find symbols (functions, classes) that are defined but never used in the workspace"
+        },
+        "dependencyImpact.enableSecurityAudit": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run npm audit / pip-audit / cargo audit when dependency files change"
+        },
+        "dependencyImpact.enableImpactHistory": {
+          "type": "boolean",
+          "default": true,
+          "description": "Track and display a history of past impact analysis results"
+        },
+        "dependencyImpact.reportOutputDir": {
+          "type": "string",
+          "default": "",
+          "description": "Default directory for saving exported reports (leave empty to always show a save dialog)"
+        },
+        "dependencyImpact.enableAISuggestions": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use Claude AI to generate AI-powered refactoring suggestions for breaking changes"
+        },
+        "dependencyImpact.aiProvider": {
+          "type": "string",
+          "default": "anthropic",
+          "enum": ["anthropic", "bedrock"],
+          "enumDescriptions": [
+            "Anthropic Direct API — uses a simple sk-ant-... API key (recommended)",
+            "Amazon Bedrock — uses AWS Access Key ID + Secret Access Key with SigV4 signing"
+          ],
+          "description": "Which Claude API provider to use for AI suggestions"
+        },
+        "dependencyImpact.anthropicModelId": {
+          "type": "string",
+          "default": "claude-sonnet-4-6",
+          "enum": [
+            "claude-sonnet-4-6",
+            "claude-opus-4-6",
+            "claude-haiku-4-5-20251001",
+            "claude-3-5-sonnet-20241022",
+            "claude-3-5-haiku-20241022"
+          ],
+          "enumDescriptions": [
+            "Claude Sonnet 4.6 — Recommended: latest and fastest Sonnet",
+            "Claude Opus 4.6 — Most capable",
+            "Claude Haiku 4.5 — Fastest and most cost-efficient",
+            "Claude 3.5 Sonnet — Previous generation",
+            "Claude 3.5 Haiku — Previous generation lightweight"
+          ],
+          "description": "Anthropic Direct API model to use (when aiProvider is 'anthropic')"
+        },
+        "dependencyImpact.bedrockRegion": {
+          "type": "string",
+          "default": "us-east-1",
+          "description": "AWS region for Amazon Bedrock (e.g. us-east-1, us-west-2, eu-central-1)"
+        },
+        "dependencyImpact.bedrockAccessKeyId": {
+          "type": "string",
+          "default": "",
+          "description": "AWS Access Key ID for Amazon Bedrock. The Secret Access Key is stored in VS Code's SecretStorage."
+        },
+        "dependencyImpact.bedrockModelId": {
+          "type": "string",
+          "default": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+          "enum": [
+            "anthropic.claude-3-5-sonnet-20241022-v2:0",
+            "anthropic.claude-3-5-haiku-20241022-v1:0",
+            "anthropic.claude-3-opus-20240229-v1:0",
+            "anthropic.claude-3-sonnet-20240229-v1:0",
+            "anthropic.claude-3-haiku-20240307-v1:0"
+          ],
+          "enumDescriptions": [
+            "Claude 3.5 Sonnet v2 — Recommended: best balance of speed and quality",
+            "Claude 3.5 Haiku — Fastest and most cost-efficient",
+            "Claude 3 Opus — Most capable, slower and more expensive",
+            "Claude 3 Sonnet — Balanced performance",
+            "Claude 3 Haiku — Fast and lightweight"
+          ],
+          "description": "Amazon Bedrock Claude model to use for AI-powered suggestions"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "@types/xml2js": "^0.4.14",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^2.22.0"
+  },
+  "dependencies": {
+    "xml2js": "^0.6.2"
+  }
+}
