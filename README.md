@@ -6,7 +6,7 @@ AI-powered dependency impact analysis for VS Code. Instantly see which files bre
 
 ## Prerequisites
 
-- [Kiro] (https://kiro.dev/) v0.11.130 or [VS Code](https://code.visualstudio.com/) v1.107.1(or later)
+- [Kiro](https://kiro.dev/) v0.11.130 or [VS Code](https://code.visualstudio.com/) v1.107.1(or later)
 - [Node.js](https://nodejs.org/) v18+ (for extension development/packaging)
 - A project with a supported dependency file (`package.json`, `requirements.txt`, `go.mod`, `pom.xml`, `build.gradle`, `Cargo.toml`, `*.csproj`, or `Gemfile`)
 - (Optional) For AI-powered suggestions, one of the following:
